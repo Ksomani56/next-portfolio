@@ -1,0 +1,88 @@
+---
+title: "Designing for the Dark: Color Systems That Actually Scale"
+date: "2025-03-01"
+excerpt: "Dark mode isn't just inverted light mode. Here's how to build a color token system that handles both with grace."
+readTime: "7 min read"
+tags: ["design systems", "color", "tokens"]
+---
+
+Dark mode is not `background: black`. That's the first mistake. The second is thinking it's the opposite of light mode. It's a separate visual context with its own physics — surfaces, shadows, and hierarchy all behave differently when light stops coming from behind the screen and starts coming from within it.
+
+## Why Most Dark Modes Feel Wrong
+
+Surfaces in the real world reflect light. Dark surfaces absorb it. In UI, the convention is inverted: dark surfaces that are *higher* in the UI hierarchy should be *lighter*, not darker — because they're conceptually closer to the light source (the user's attention).
+
+Most quick dark mode implementations ignore this. They invert the palette and call it done. The result is a UI where focus states, hover states, and layering all feel flat — because they're all the same shade of dark grey.
+
+## Building a Token System That Scales
+
+The key insight: define your color tokens semantically, not literally.
+
+**Don't do this:**
+```css
+:root {
+  --color-bg: #FFFFFF;
+  --color-bg-dark: #0E0E10;
+}
+```
+
+**Do this instead:**
+```css
+:root {
+  --surface-base: #FFFFFF;
+  --surface-raised: #F5F5F5;
+  --surface-overlay: #EBEBEB;
+  --text-primary: #111111;
+  --text-secondary: #666666;
+}
+
+[data-theme="dark"] {
+  --surface-base: #0E0E10;
+  --surface-raised: #161618;
+  --surface-overlay: #1C1C1F;
+  --text-primary: #F5F5F5;
+  --text-secondary: #A0A0A8;
+}
+```
+
+`surface-raised` is *always* one step lighter than `surface-base`, in both modes. Components consume `surface-raised` without knowing which mode they're in. The theme handles it.
+
+## Elevation Through Lightness
+
+In dark mode, elevation is expressed through lightness, not shadow. Shadows are invisible on dark backgrounds. A card that floats above the base layer needs to be visibly lighter than the base — typically 4–8% lightness delta per elevation step.
+
+```typescript
+// Tailwind v4 @theme example
+@theme {
+  --color-surface-0: oklch(10% 0.005 270);   /* Base */
+  --color-surface-1: oklch(13% 0.005 270);   /* Cards */
+  --color-surface-2: oklch(16% 0.005 270);   /* Modals */
+  --color-surface-3: oklch(20% 0.005 270);   /* Tooltips */
+}
+```
+
+Using `oklch` here is intentional — it's perceptually uniform, so a 3% lightness step at oklch 10% looks visually similar to a 3% step at oklch 60%.
+
+## Accent Colors in Dark Mode
+
+Accent colors almost always need separate dark-mode values. A vibrant purple (`#7C3AED`) that reads well on white will feel overly saturated and harsh on a near-black background. Reduce saturation slightly and increase lightness:
+
+| Mode | Value | APCA Contrast |
+|------|----|---|
+| Light | `oklch(40% 0.25 270)` | 72 Lc |
+| Dark | `oklch(65% 0.18 270)` | 68 Lc |
+
+Both pass APCA's threshold for body text (60 Lc), but the dark mode value is lighter and less saturated — it reads the same weight even though the underlying hex is completely different.
+
+## Testing Your System
+
+A token system isn't finished until you've tested it against:
+
+1. **All interactive states** — hover, focus, active, disabled — in both modes
+2. **Layered surfaces** — a modal on a card on the base background
+3. **Text at all weights** — bold text on dark needs less contrast than light-weight text
+4. **Reduced opacity backgrounds** — glassmorphism and frosted panels are a common failure point
+
+> A good token system makes color decisions boring. That's the point.
+
+Build it once, trust it everywhere.

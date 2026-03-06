@@ -1,0 +1,25 @@
+---
+title: Project Alpha
+date: "2024-11-01"
+excerpt: A deep dive into building a real-time SaaS dashboard.
+tags: [nextjs, saas, design]
+---
+
+# Project Alpha
+
+A performant SaaS dashboard with real-time updating charts and role-based access control.
+
+## Challenge
+
+The client needed their legacy dashboard rebuilt from scratch — faster, more intuitive, and scalable.
+
+## Solution
+
+We moved to a Next.js App Router architecture with server components where possible, and Zustand for minimal client state. 
+Charts were built with Recharts, hydrated with real-time WebSocket data.
+
+## Outcome
+
+- 3× faster initial load
+- 60% reduction in client-side bundle size
+- Improved accessibility score from 62 → 97

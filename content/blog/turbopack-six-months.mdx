@@ -1,0 +1,77 @@
+---
+title: "Why I Switched to Turbopack (And What I Learned)"
+date: "2025-01-20"
+excerpt: "Six months in production with Next.js Turbopack. The real-world numbers, the surprises, and what it means for large codebases."
+readTime: "6 min read"
+tags: ["next.js", "performance", "tooling"]
+---
+
+I switched to Turbopack for local development six months ago. Not out of curiosity — out of necessity. Our dev server had reached a point where HMR (Hot Module Replacement) on a component change was taking 4–8 seconds. That's not a bad day. That was every day.
+
+Here's what happened.
+
+## The Setup
+
+The project: a Next.js 14 application with ~280 routes, ~1,400 components, and a design system imported as a local package. Build tool: Webpack 5 with the standard Next.js configuration. No particularly exotic plugins.
+
+Cold start time: **47 seconds**.
+HMR on a leaf component: **4.2 seconds average**.
+HMR on a layout component: **8.1 seconds average**.
+
+We'd tried splitting the monorepo, lazy-loading routes more aggressively, tuning the Webpack cache. All of it helped at the margins. None of it solved the problem.
+
+## Switching to Turbopack
+
+The migration was a single flag:
+
+```bash
+next dev --turbopack
+```
+
+Honestly, I expected it to break immediately. It didn't.
+
+Cold start on day one: **18 seconds**. A 62% reduction without a single change to the codebase.
+
+HMR on a leaf component: **~300ms**. That's not a 2× improvement. That's a 14× improvement.
+
+## What Turbopack Does Differently
+
+Webpack processes modules across the entire dependency graph on each change. Even with caching, the amount of work scales with how deeply your changed module is imported.
+
+Turbopack uses an incremental computation model — built in Rust — that tracks exactly which computations depend on which inputs. A component change only recomputes the parts of the graph that actually depend on that module. In a large codebase with deep component trees, this is the difference between milliseconds and seconds.
+
+```
+Webpack:  changed file → rebuild affected module → rebuild all importers → done
+Turbopack: changed file → recompute only dirty nodes → done
+```
+
+The key data structure is a **task graph** where each node has a memoized output. If the inputs to a node haven't changed, Turbopack returns the cached output without re-executing. This is similar in principle to how React reconciliation works — but applied to the build process itself.
+
+## The Surprises
+
+**Surprise 1: CSS HMR got faster too.** We'd already accepted slow CSS HMR as a fact of life. With Turbopack, style changes reflect almost instantly. Tailwind v4 + Turbopack is particularly fast because the CSS generation is also incremental.
+
+**Surprise 2: Some things broke.** Two custom webpack plugins that inspected the module graph stopped working. One was for bundle analysis, one for a custom code splitting strategy. Both required rewrites. The bundle analysis one now uses `@next/bundle-analyzer` instead. The code splitting one we replaced with `next/dynamic` patterns.
+
+**Surprise 3: Production builds still use Webpack.** At the time of writing, `next build` still uses Webpack. Turbopack is dev-only. The production bundle profile is unchanged. This matters if you were hoping for faster CI — you won't get it yet.
+
+## The Numbers After Six Months
+
+| Metric | Webpack | Turbopack | Δ |
+|--------|---------|-----------|---|
+| Cold start | 47s | 18s | −62% |
+| Leaf component HMR | 4.2s | 0.3s | −93% |
+| Layout HMR | 8.1s | 0.8s | −90% |
+| Style change HMR | 3.1s | 0.1s | −97% |
+
+Developer satisfaction surveys (yes, we run them) showed a statistically significant improvement in reported "flow state" during frontend work. Developers attributed it directly to faster feedback loops.
+
+## Should You Switch?
+
+If you're on Next.js 14+ and your dev server is slow: yes. The migration path is a flag change. The risk is low. The upside, in a large codebase, is substantial.
+
+If you have custom Webpack plugins: audit them first. Most things work, but module-graph-introspecting plugins will need attention.
+
+> The best build tool is the one you never think about.
+
+Turbopack is getting close.
