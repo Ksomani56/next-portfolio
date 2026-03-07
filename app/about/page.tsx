@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { motion, useInView, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -177,6 +177,151 @@ function Skill({ label }: { label: string }) {
     );
 }
 
+/* ─── Philosophy Hover List ───────────────────────────────────── */
+const PHILOSOPHY_ITEMS = [
+    {
+        title: "Craft before speed",
+        body: "Good systems are built with intention. I focus on writing clear, structured code that can evolve over time. Every component, function, and interaction should serve a purpose within the system.",
+    },
+    {
+        title: "Data should be understandable",
+        body: "Software should help people make sense of complex information. I’m interested in building systems that transform raw data into insights people can actually use.",
+    },
+    {
+        title: "Simplicity is powerful",
+        body: "The best interfaces remove unnecessary complexity. My goal is to design tools that make powerful systems feel intuitive and easy to interact with.",
+    },
+];
+
+function PhilosophyHoverList() {
+    const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+    return (
+        <div style={{ display: "flex", flexDirection: "column", gap: 24, paddingTop: 8 }} onMouseLeave={() => setHoveredIndex(null)}>
+            {PHILOSOPHY_ITEMS.map((p, i) => {
+                const isHovered = hoveredIndex === i;
+                const isDimmed = hoveredIndex !== null && hoveredIndex !== i;
+
+                return (
+                    <motion.div
+                        key={p.title}
+                        onMouseEnter={() => setHoveredIndex(i)}
+                        initial={{ opacity: 1 }}
+                        animate={{ opacity: isDimmed ? 0.3 : 1 }}
+                        transition={{ duration: 0.3, ease: "easeInOut" }}
+                        style={{ cursor: "default" }}
+                    >
+                        <motion.p
+                            animate={
+                                isHovered
+                                    ? {
+                                        backgroundPosition: "0% 50%",
+                                        opacity: 1,
+                                        textShadow: "0px 0px 10px rgba(124,58,237,0.4)"
+                                    }
+                                    : {
+                                        backgroundPosition: "100% 50%",
+                                        opacity: 1,
+                                        textShadow: "0px 0px 0px rgba(124,58,237,0)"
+                                    }
+                            }
+                            transition={{ duration: 0.4, ease: "easeOut" }}
+                            style={{
+                                color: "#F5F5F5",
+                                fontWeight: 600,
+                                fontSize: "0.95rem",
+                                marginBottom: 6,
+                                display: "inline-block",
+                                backgroundImage: "linear-gradient(90deg, #7C3AED, #06B6D4, #F5F5F5, #F5F5F5)",
+                                backgroundSize: "300% 100%",
+                                backgroundPosition: "100% 50%",
+                                WebkitBackgroundClip: "text",
+                                WebkitTextFillColor: "transparent",
+                                backgroundClip: "text",
+                            }}
+                        >
+                            {p.title}
+                        </motion.p>
+                        <p
+                            style={{
+                                color: "#A0A0A8",
+                                fontSize: "0.93rem",
+                                lineHeight: 1.7,
+                                fontWeight: 300,
+                            }}
+                        >
+                            {p.body}
+                        </p>
+                    </motion.div>
+                );
+            })}
+        </div>
+    );
+}
+
+/* ─── Process Card with Radial Cursor Spotlight ───────────────── */
+function ProcessCard({ title, desc, index }: { title: string; desc: string; index: number }) {
+    const cardRef = useRef<HTMLDivElement>(null);
+    const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+    const [isHovered, setIsHovered] = useState(false);
+
+    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+        if (!cardRef.current) return;
+        const rect = cardRef.current.getBoundingClientRect();
+        setMousePos({
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top,
+        });
+    };
+
+    return (
+        <Reveal delay={index * 0.12}>
+            <motion.div
+                ref={cardRef}
+                onMouseMove={handleMouseMove}
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseLeave={() => setIsHovered(false)}
+                initial={{ scale: 1, y: 0 }}
+                whileHover={{ scale: 1.03, y: -6 }}
+                transition={{ duration: 0.25, ease: "easeOut" }}
+                style={{
+                    position: "relative",
+                    padding: 32,
+                    borderRadius: 16,
+                    background: "rgba(255,255,255,0.02)",
+                    border: "1px solid rgba(255,255,255,0.05)",
+                    overflow: "hidden",
+                    cursor: "default"
+                }}
+            >
+                {/* Spotlight effect */}
+                <motion.div
+                    animate={{ opacity: isHovered ? 1 : 0 }}
+                    transition={{ duration: 0.3 }}
+                    style={{
+                        position: "absolute",
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        pointerEvents: "none",
+                        background: `radial-gradient(400px circle at ${mousePos.x}px ${mousePos.y}px, rgba(124,58,237,0.08), transparent 40%)`
+                    }}
+                />
+
+                <motion.h3
+                    style={{ color: "#F5F5F5", fontSize: "1.1rem", fontWeight: 700, marginBottom: 12, position: "relative", zIndex: 1 }}
+                    animate={{ opacity: isHovered ? 1 : 0.9 }}
+                    transition={{ duration: 0.2 }}
+                >
+                    {title}
+                </motion.h3>
+                <p style={{ color: "#A0A0A8", fontSize: "0.95rem", lineHeight: 1.6, position: "relative", zIndex: 1 }}>{desc}</p>
+            </motion.div>
+        </Reveal>
+    );
+}
+
 const skills = [
     "Next.js", "React", "TypeScript", "Tailwind CSS",
     "Framer Motion", "Node.js", "PostgreSQL", "Firebase",
@@ -193,27 +338,27 @@ const stats = [
 const timeline = [
     {
         year: "2025",
-        title: "Freelancer",
+        title: "Freelance Projects",
         place: "Independent",
-        desc: "Worked as an independent freelancer on development and design projects. Focused on building practical solutions while gaining real-world experience.",
+        desc: "Worked independently on development and design projects while building full-stack applications and financial tools.",
+    },
+    {
+        year: "2025",
+        title: "Media Creation Head",
+        place: "CSI-VIT",
+        desc: "Led media and publicity campaigns for student events, producing digital content and marketing materials that increased engagement across platforms.",
+    },
+    {
+        year: "2025",
+        title: "Mission Unicorn Internship",
+        place: "Internship",
+        desc: "Gained industry exposure through marketing coordination and digital campaign support.",
     },
     {
         year: "2024",
-        title: "Building Financial Systems",
-        place: "Obsidian & Spendify",
-        desc: "Developed projects focused on financial data analysis and expense tracking, including Obsidian and Spendify.",
-    },
-    {
-        year: "2024",
-        title: "Exploring Data-Driven Applications",
-        place: "Independent",
-        desc: "Started experimenting with systems that analyze patterns in data and transform them into meaningful insights.",
-    },
-    {
-        year: "2023",
-        title: "Learning Full-Stack Development",
-        place: "Self-Taught",
-        desc: "Focused on building modern web applications using tools like React, Next.js, and JavaScript.",
+        title: "Computer Engineering",
+        place: "Vidyalankar Institute of Technology",
+        desc: "Began formal study in computer engineering while developing skills in modern web technologies and system design.",
     },
     {
         year: "2022",
@@ -319,9 +464,9 @@ export default function AboutPage() {
                                     fontWeight: 300,
                                 }}
                             >
-                                I’m a developer focused on building systems that transform complex data into meaningful insights. My work explores the intersection of <strong style={{ color: "#F5F5F5", fontWeight: 500 }}>software engineering</strong>, <strong style={{ color: "#F5F5F5", fontWeight: 500 }}>financial systems</strong>, and expressive digital design — creating tools that help people understand patterns within complex information.
+                                I’m a developer focused on building systems that transform complex data into meaningful insights, exploring the intersection of <strong style={{ color: "#F5F5F5", fontWeight: 500 }}>software engineering</strong>, <strong style={{ color: "#F5F5F5", fontWeight: 500 }}>financial systems</strong>, and expressive digital design.
                                 <br /><br />
-                                I’m particularly interested in building analytical applications, <strong style={{ color: "#F5F5F5", fontWeight: 500 }}>financial technology</strong> tools, and data-driven systems that combine strong engineering with thoughtful user experience.
+                                I specialize in <strong style={{ color: "#F5F5F5", fontWeight: 500 }}>financial technology</strong> and analytical tools that combine strong engineering with thoughtful user experience.
                             </p>
                         </Reveal>
                     </div>
@@ -464,7 +609,7 @@ export default function AboutPage() {
                                 marginBottom: 40,
                             }}
                         >
-                            I’m currently focused on building systems that help people understand financial data more clearly. Two projects I’ve been developing explore this idea from different perspectives.
+                            I’m currently focused on building systems that help people understand financial data more clearly, exploring this idea through two core projects.
                         </p>
 
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 24, marginBottom: 40 }}>
@@ -538,45 +683,7 @@ export default function AboutPage() {
                     </Reveal>
 
                     <Reveal delay={0.1}>
-                        <div style={{ display: "flex", flexDirection: "column", gap: 24, paddingTop: 8 }}>
-                            {[
-                                {
-                                    title: "Craft before speed",
-                                    body: "Good systems are built with intention. I focus on writing clear, structured code that can evolve over time. Every component, function, and interaction should serve a purpose within the system.",
-                                },
-                                {
-                                    title: "Data should be understandable",
-                                    body: "Software should help people make sense of complex information. I’m interested in building systems that transform raw data into insights people can actually use.",
-                                },
-                                {
-                                    title: "Simplicity is powerful",
-                                    body: "The best interfaces remove unnecessary complexity. My goal is to design tools that make powerful systems feel intuitive and easy to interact with.",
-                                },
-                            ].map((p) => (
-                                <div key={p.title}>
-                                    <p
-                                        style={{
-                                            color: "#F5F5F5",
-                                            fontWeight: 600,
-                                            fontSize: "0.95rem",
-                                            marginBottom: 6,
-                                        }}
-                                    >
-                                        {p.title}
-                                    </p>
-                                    <p
-                                        style={{
-                                            color: "#A0A0A8",
-                                            fontSize: "0.93rem",
-                                            lineHeight: 1.7,
-                                            fontWeight: 300,
-                                        }}
-                                    >
-                                        {p.body}
-                                    </p>
-                                </div>
-                            ))}
-                        </div>
+                        <PhilosophyHoverList />
                     </Reveal>
                 </div>
             </section>
@@ -625,18 +732,21 @@ export default function AboutPage() {
                     </Reveal>
 
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 32 }}>
-                        <Reveal delay={0.1}>
-                            <h3 style={{ color: "#F5F5F5", fontSize: "1.1rem", fontWeight: 700, marginBottom: 12 }}>Clarity</h3>
-                            <p style={{ color: "#A0A0A8", fontSize: "0.95rem", lineHeight: 1.6 }}>Information should be structured in a way that makes patterns immediately visible.</p>
-                        </Reveal>
-                        <Reveal delay={0.2}>
-                            <h3 style={{ color: "#F5F5F5", fontSize: "1.1rem", fontWeight: 700, marginBottom: 12 }}>Structure</h3>
-                            <p style={{ color: "#A0A0A8", fontSize: "0.95rem", lineHeight: 1.6 }}>Clean architecture allows systems to scale and evolve over time.</p>
-                        </Reveal>
-                        <Reveal delay={0.3}>
-                            <h3 style={{ color: "#F5F5F5", fontSize: "1.1rem", fontWeight: 700, marginBottom: 12 }}>Intentional Design</h3>
-                            <p style={{ color: "#A0A0A8", fontSize: "0.95rem", lineHeight: 1.6 }}>Every interaction should exist for a reason and support the user’s understanding of the system.</p>
-                        </Reveal>
+                        <ProcessCard
+                            index={0}
+                            title="Clarity"
+                            desc="Information should be structured in a way that makes patterns immediately visible."
+                        />
+                        <ProcessCard
+                            index={1}
+                            title="Structure"
+                            desc="Clean architecture allows systems to scale and evolve over time."
+                        />
+                        <ProcessCard
+                            index={2}
+                            title="Intentional Design"
+                            desc="Every interaction should exist for a reason and support the user’s understanding of the system."
+                        />
                     </div>
                 </div>
             </section>

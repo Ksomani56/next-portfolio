@@ -2,9 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import { motion, useInView, useAnimation, type Variants } from "framer-motion";
-import FloatingShapes from "@/components/ui/FloatingShapes";
+import dynamic from "next/dynamic";
 import MagneticButton from "@/components/ui/MagneticButton";
-import BackgroundGrid from "@/components/ui/BackgroundGrid";
+
+const FloatingShapes = dynamic(() => import("@/components/ui/FloatingShapes"), { ssr: false });
+const BackgroundGrid = dynamic(() => import("@/components/ui/BackgroundGrid"), { ssr: false });
 
 /* ─── Word-by-word text reveal ───────────────────────────────── */
 function SplitReveal({
@@ -157,13 +159,13 @@ export default function HeroSection() {
                     }}
                 >
                     <span style={{ display: "block" }}>
-                        <SplitReveal text="Crafting" delay={0.3} />
+                        <SplitReveal text="Crafting" delay={0} />
                     </span>
                     <span style={{ display: "block" }}>
-                        <SplitReveal text="expressive" delay={0.42} gradient />
+                        <SplitReveal text="expressive" delay={0.15} gradient />
                     </span>
                     <span style={{ display: "block" }}>
-                        <SplitReveal text="digital worlds." delay={0.58} />
+                        <SplitReveal text="digital worlds." delay={0.3} />
                     </span>
                 </h1>
 
@@ -171,7 +173,7 @@ export default function HeroSection() {
                 <motion.p
                     initial={{ opacity: 0, y: 18 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.7, delay: 0.98, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
+                    transition={{ duration: 0.7, delay: 0.5, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
                     style={{
                         color: "#A0A0A8",
                         fontSize: "clamp(1rem, 1.5vw, 1.2rem)",
@@ -189,7 +191,7 @@ export default function HeroSection() {
                 <motion.div
                     initial={{ opacity: 0, y: 18 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.7, delay: 1.12, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
+                    transition={{ duration: 0.7, delay: 0.65, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
                     style={{ display: "flex", gap: "16px", flexWrap: "wrap" }}
                 >
                     <MagneticButton href="/work" variant="solid">
@@ -208,7 +210,7 @@ export default function HeroSection() {
             <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 1.7, duration: 0.6 }}
+                transition={{ delay: 1.0, duration: 0.6 }}
                 style={{
                     position: "absolute",
                     bottom: 40,
@@ -252,7 +254,7 @@ export default function HeroSection() {
             <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 1.6, duration: 0.6 }}
+                transition={{ delay: 0.9, duration: 0.6 }}
                 style={{
                     position: "absolute",
                     bottom: 40,

@@ -196,6 +196,7 @@ function Sidebar({ meta, sections }: { meta: CaseStudyMeta; sections: CaseStudyS
     return (
         <motion.aside
             ref={ref}
+            className="case-study-sidebar"
             initial={{ opacity: 0, x: -20 }}
             animate={inView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.75, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
@@ -453,10 +454,8 @@ export default function CaseStudyLayout({ meta, sections }: Props) {
 
                 {/* Two-column: sidebar + content */}
                 <div
+                    className="case-study-grid"
                     style={{
-                        display: "grid",
-                        gridTemplateColumns: "240px 1fr",
-                        gap: "clamp(40px, 5vw, 96px)",
                         padding: "clamp(48px, 6vw, 96px) 5vw clamp(80px, 10vw, 140px)",
                         alignItems: "start",
                     }}
@@ -471,6 +470,31 @@ export default function CaseStudyLayout({ meta, sections }: Props) {
                     </div>
                 </div>
             </main>
+
+            <style>{`
+                .case-study-grid {
+                    display: grid;
+                    grid-template-columns: 240px 1fr;
+                    gap: clamp(40px, 5vw, 96px);
+                }
+                
+                @media (max-width: 768px) {
+                    .case-study-grid {
+                        grid-template-columns: 1fr;
+                    }
+                    .case-study-sidebar {
+                        position: relative !important;
+                        top: 0 !important;
+                        padding-bottom: 24px;
+                        border-bottom: 1px solid rgba(255,255,255,0.08);
+                        margin-bottom: 24px;
+                    }
+                    .case-study-sidebar > div:first-child {
+                        border-top: none !important;
+                        padding-top: 0 !important;
+                    }
+                }
+            `}</style>
         </>
     );
 }

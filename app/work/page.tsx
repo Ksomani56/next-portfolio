@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import WorkGrid from "@/components/ui/WorkGrid";
+import CinematicWorkGrid from "@/components/ui/CinematicWorkGrid";
 
 export const metadata: Metadata = {
     title: "Work",
@@ -10,15 +10,18 @@ export default function WorkPage() {
     return (
         <main
             style={{
-                paddingTop: 80,
+                backgroundColor: "#050505", // Cinematic dark backdrop
                 minHeight: "100vh",
             }}
         >
             {/* Page header */}
             <div
                 style={{
-                    padding: "clamp(48px, 7vw, 96px) 5vw clamp(40px, 5vw, 72px)",
+                    padding: "clamp(120px, 15vh, 180px) 5vw clamp(40px, 5vw, 72px)",
                     borderBottom: "1px solid rgba(255,255,255,0.06)",
+                    position: "relative",
+                    zIndex: 10,
+                    backgroundColor: "#050505", // ensures header blocks scrolling content behind it
                 }}
             >
                 <div
@@ -67,10 +70,8 @@ export default function WorkPage() {
                 </div>
             </div>
 
-            {/* Grid */}
-            <div style={{ padding: "clamp(40px, 5vw, 72px) 5vw clamp(80px, 10vw, 140px)" }}>
-                <WorkGrid />
-            </div>
+            {/* Cinematic Full-Width Sections */}
+            <CinematicWorkGrid />
         </main>
     );
 }

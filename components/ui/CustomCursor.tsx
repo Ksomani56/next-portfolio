@@ -61,6 +61,7 @@ export default function CustomCursor() {
         <>
             {/* Dot */}
             <motion.div
+                className="custom-cursor-element"
                 style={{
                     position: "fixed",
                     top: 0,
@@ -81,6 +82,7 @@ export default function CustomCursor() {
             {/* Glow ring */}
             <motion.div
                 ref={ringRef}
+                className="custom-cursor-element"
                 style={{
                     position: "fixed",
                     top: 0,
@@ -100,8 +102,18 @@ export default function CustomCursor() {
                 }}
             />
 
-            {/* Hide native cursor globally */}
-            <style>{`* { cursor: none !important; }`}</style>
+            {/* Hide native cursor globally ONLY on desktop */}
+            <style>{`
+                @media (pointer: fine) {
+                    * { cursor: none !important; }
+                }
+                @media (hover: none) and (pointer: coarse), (max-width: 768px) {
+                    .custom-cursor-element {
+                        display: none !important;
+                        opacity: 0 !important;
+                    }
+                }
+            `}</style>
         </>
     );
 }
